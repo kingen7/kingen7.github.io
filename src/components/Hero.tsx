@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { BadgeCheck, ChevronRight } from "lucide-react";
+import { BadgeCheck, ChevronRight, X } from "lucide-react";
+import { Phone, MessageCircle } from "lucide-react";
 import { Button } from "./ui/button";
 import TechIcon from "./helpers/TechIcon";
 import { skills } from "@/data/tech";
@@ -13,6 +14,19 @@ const LABELS = ["全栈开发人员", "我不是Vibe Coder❤"];
 
 const Hero = () => {
   const [labelIdx, setLabelIdx] = useState(0);
+  const [showWechat, setShowWechat] = useState(false);
+  const [showPhone, setShowPhone] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState(false);
+
+  const copyPhone = async () => {
+    try {
+      await navigator.clipboard.writeText("13317414472");
+      setCopiedPhone(true);
+    } catch {
+      setCopiedPhone(false);
+    }
+    setShowPhone(true);
+  };
 
   useEffect(() => {
     const id = setInterval(() => setLabelIdx((i) => (i + 1) % LABELS.length), 3000);
@@ -48,23 +62,46 @@ const Hero = () => {
               </span>
             </h1>
             <div className="flex items-start gap-2.5 sm:gap-3">
-              {socials.map(({ name, icon, darkIcon, href }) => (
+              {socials.map(({ name, icon, darkIcon, href, action }) => (
+                action === "wechat" ? (
                 <a
                   key={name}
                   href={href}
-                  target="_blank"
-                  rel="noreferrer"
+                  onClick={(event) => { event.preventDefault(); setShowWechat(true); }}
+                  aria-label={name}
                   className="border-0 hover:opacity-80 transition-opacity"
                 >
-                  <SocialIcon
-                    icon={icon}
-                    darkIcon={darkIcon}
-                    alt={name}
-                    className="h-6 w-6 rounded p-0.5 sm:h-7 sm:w-7"
-                  />
+                  <MessageCircle className="h-6 w-6 text-emerald-600 dark:text-emerald-400 sm:h-7 sm:w-7" aria-hidden="true" />
                 </a>
+                ) : href.startsWith("tel:") ? (
+                  <button key={name} type="button" onClick={copyPhone} aria-label="复制电话号码" className="border-0 text-sky-700 transition-opacity hover:opacity-80 dark:text-sky-300">
+                    <Phone className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <a key={name} href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel={href.startsWith("mailto:") ? undefined : "noreferrer"} aria-label={name} className="border-0 transition-opacity hover:opacity-80">
+                    <SocialIcon icon={icon} darkIcon={darkIcon} alt={name} className="h-6 w-6 rounded p-0.5 sm:h-7 sm:w-7" />
+                  </a>
+                )
               ))}
             </div>
+            {showWechat && (
+              <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-6" role="dialog" aria-modal="true" aria-label="微信联系方式" onClick={() => setShowWechat(false)}>
+                <div className="relative w-full max-w-sm rounded-xl border border-border bg-background p-5 shadow-xl" onClick={(event) => event.stopPropagation()}>
+                  <button type="button" onClick={() => setShowWechat(false)} className="absolute right-3 top-3 rounded-md p-2 text-muted-foreground hover:text-foreground" aria-label="关闭微信二维码"><X className="h-5 w-5" /></button>
+                  <img src={import.meta.env.BASE_URL + "images/wechat-qr.png"} alt="微信二维码" className="mx-auto aspect-square w-full max-w-xs object-contain" />
+                  <p className="mt-4 text-center text-sm text-muted-foreground">微信号：Nikko_0714</p>
+                </div>
+              </div>
+            )}
+            {showPhone && (
+              <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-6" role="dialog" aria-modal="true" aria-label="电话联系方式" onClick={() => setShowPhone(false)}>
+                <div className="relative w-full max-w-sm rounded-xl border border-border bg-background p-6 shadow-xl" onClick={(event) => event.stopPropagation()}>
+                  <button type="button" onClick={() => setShowPhone(false)} className="absolute right-3 top-3 rounded-md p-2 text-muted-foreground hover:text-foreground" aria-label="关闭电话信息"><X className="h-5 w-5" /></button>
+                  <p className="text-lg font-medium">电话</p>
+                  <p className="mt-3 text-muted-foreground">{copiedPhone ? "已复制：" : "复制失败，请手动复制："}13317414472</p>
+                </div>
+              </div>
+            )}
           </div>
         </motion.div>
 

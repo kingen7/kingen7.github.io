@@ -3,6 +3,9 @@ import SkillSection from "./components/SkillSection";
 import { FadeIn } from "./components/helpers/FadeIn";
 import { lazy, Suspense } from "react";
 import QuoteSection from "./components/QuoteSection";
+import ProjectSection from "./components/ProjectSection";
+import OpenSourceSection from "./components/OpenSourceSection";
+import BlogSection from "./components/BlogSection";
 
 const Stats = lazy(() => import("./components/Stats"));
 
@@ -14,6 +17,15 @@ const App = () => {
           <Hero />
           <FadeIn>
             <SkillSection />
+          </FadeIn>
+          <FadeIn>
+            <ProjectSection />
+          </FadeIn>
+          <FadeIn>
+            <OpenSourceSection />
+          </FadeIn>
+          <FadeIn>
+            <BlogSection />
           </FadeIn>
           <Suspense
             fallback={
